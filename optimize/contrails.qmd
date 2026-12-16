@@ -282,22 +282,39 @@ flight_fuel_optimal = optimizer.trajectory(objective="fuel")
 interpolant = top.tools.interpolant_from_dataframe(df_cost)
 
 
-def objective(x, u, dt, **kwargs):
-    scale_contrail = kwargs.get("scale_contrail", 1)
-    scale_co2 = kwargs.get("scale_co2", 1)
+def make_objective(scale_contrail=1, scale_co2=1):
+    def objective(x, u, dt, **kwargs):
+        grid_kwargs = {
+            k: v
+            for k, v in kwargs.items()
+            if k not in ("n_dim", "time_dependent", "interpolant")
+        }
+
+        xp, yp, h, m, ts = x[0], x[1], x[2], x[3], x[4]
+        mach, vs, psi = u[0], u[1], u[2]
+        vtas = openap.casadi.aero.mach2tas(mach, h)
+        contrail_cost = (
+            optimizer.obj_grid_cost(
+                x,
+                u,
+                dt,
+                interpolant=kwargs["interpolant"],
+                n_dim=3,
+                time_dependent=False,
+                **grid_kwargs,
+            )
+            * vtas
+            * 1e-3
+        ) * scale_contrail
+        co2_cost = (
+            optimizer.obj_fuel(x, u, dt, **grid_kwargs) * 7.03e-15 * scale_co2
+        )
+        return contrail_cost + co2_cost
+
+    return objective
 
 
-    xp, yp, h, m, ts = x[0], x[1], x[2], x[3], x[4]
-    mach, vs, psi = u[0], u[1], u[2]
-    vtas = openap.casadi.aero.mach2tas(mach, h)
-    contrail_cost = (
-        optimizer.obj_grid_cost(x, u, dt, n_dim=3, time_dependent=False, **kwargs)
-        * vtas
-        * 1e-3
-    ) * scale_contrail
-    co2_cost = optimizer.obj_fuel(x, u, dt, **kwargs) * 7.03e-15 * scale_co2
-    return contrail_cost + co2_cost
-
+objective = make_objective()
 
 flight = optimizer.trajectory(
     objective=objective,
@@ -477,13 +494,11 @@ more_results = {}
 for scenario, weights in more_scenarios.items():
     print(f"runing scenario: {scenario}")
     flight = optimizer.trajectory(
-        objective=objective,
+        objective=make_objective(*weights),
         interpolant=interpolant,
         initial_guess=flight_fuel_optimal,
         h_min=flight_fuel_optimal.h.min() - 600,
         h_max=flight_fuel_optimal.h.max() + 600,
-        scale_contrail=weights[0],
-        scale_co2=weights[1],
         auto_rescale_objective=True,
         return_failed=True,
     )

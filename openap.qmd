@@ -78,7 +78,7 @@ from openap.fuel import FuelFlow
 from openap.emission import Emission
 
 # when opentop is installed
-from opentop import CompleteFlight, Climb, Cruise, Descent, MultiPhase
+from opentop import CompleteFlight, Climb, Cruise, Descent
 ```
 
 You can also import these Classes directly from the `openap` package as:
