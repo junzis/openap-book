@@ -101,23 +101,6 @@ climb_flight = top.Climb(actype, origin, destination, m0=m0).trajectory()
 descent_flight = top.Descent(actype, origin, destination, m0=m0).trajectory()
 ```
 
-There is also a `top.MultiPhase` optimizer which solves the three phases sequentially as independent problems (climb → cruise → descent), passing each phase's terminal state as the next phase's initial state. This is typically more robust than `CompleteFlight` on longer routes where the full problem is harder to converge:
-
-```python
-multiphase_flight = top.MultiPhase(actype, origin, destination, m0=m0).trajectory(
-    objective="fuel"
-)
-```
-
-`MultiPhase` also accepts a per-phase objective as a 3-tuple:
-
-```python
-# cost index 60 for climb, 10 for cruise, 20 for descent
-multiphase_flight = top.MultiPhase(actype, origin, destination, m0=m0).trajectory(
-    objective=("ci:60", "ci:10", "ci:20")
-)
-```
-
 ## Choosing a different engine
 
 By default, the optimizer uses the default engine of the aircraft type. Pass `engine="..."` to use any other engine from the OpenAP prop database:

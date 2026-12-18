@@ -116,8 +116,21 @@ interpolant = top.tools.interpolant_from_dataframe(df_cost_3d)
 
 def objective(x, u, dt, **kwargs):
     """The final objective is the compound of grid cost and fuel"""
-    grid_cost = optimizer.obj_grid_cost(x, u, dt, n_dim=3, time_dependent=True, **kwargs)
-    fuel_cost = optimizer.obj_fuel(x, u, dt, **kwargs)
+    grid_kwargs = {
+        k: v
+        for k, v in kwargs.items()
+        if k not in ("n_dim", "time_dependent", "interpolant")
+    }
+    grid_cost = optimizer.obj_grid_cost(
+        x,
+        u,
+        dt,
+        interpolant=kwargs["interpolant"],
+        n_dim=3,
+        time_dependent=True,
+        **grid_kwargs,
+    )
+    fuel_cost = optimizer.obj_fuel(x, u, dt, **grid_kwargs)
     return grid_cost + fuel_cost * 2
 
 
@@ -203,8 +216,21 @@ Next, we modify the combined objective (grid and fuel) so that the weight of the
 
 def objective_2(x, u, dt, **kwargs):
     """The final objective is the compound of grid cost and fuel"""
-    grid_cost = optimizer.obj_grid_cost(x, u, dt, n_dim=3, time_dependent=True, **kwargs)
-    fuel_cost = optimizer.obj_fuel(x, u, dt, **kwargs)
+    grid_kwargs = {
+        k: v
+        for k, v in kwargs.items()
+        if k not in ("n_dim", "time_dependent", "interpolant")
+    }
+    grid_cost = optimizer.obj_grid_cost(
+        x,
+        u,
+        dt,
+        interpolant=kwargs["interpolant"],
+        n_dim=3,
+        time_dependent=True,
+        **grid_kwargs,
+    )
+    fuel_cost = optimizer.obj_fuel(x, u, dt, **grid_kwargs)
     return grid_cost * 2 + fuel_cost
 
 
@@ -311,10 +337,21 @@ interpolant = top.tools.interpolant_from_dataframe(df_cost_4d)
 
 def objective(x, u, dt, **kwargs):
     """The final objective is the compound of grid cost and fuel"""
+    grid_kwargs = {
+        k: v
+        for k, v in kwargs.items()
+        if k not in ("n_dim", "time_dependent", "interpolant")
+    }
     grid_cost = optimizer.obj_grid_cost(
-        x, u, dt, n_dim=4, time_dependent=True, **kwargs
+        x,
+        u,
+        dt,
+        interpolant=kwargs["interpolant"],
+        n_dim=4,
+        time_dependent=True,
+        **grid_kwargs,
     )
-    fuel_cost = optimizer.obj_fuel(x, u, dt, **kwargs)
+    fuel_cost = optimizer.obj_fuel(x, u, dt, **grid_kwargs)
     return grid_cost + fuel_cost * 2
 
 
