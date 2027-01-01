@@ -116,14 +116,16 @@ interpolant = top.tools.interpolant_from_dataframe(df_cost_3d)
 
 def objective(x, u, dt, **kwargs):
     """The final objective is the compound of grid cost and fuel"""
-    grid_cost = optimizer.obj_grid_cost(x, u, dt, n_dim=3, time_dependent=True, **kwargs)
+    grid_cost = optimizer.obj_grid_cost(x, u, dt, **kwargs)
     fuel_cost = optimizer.obj_fuel(x, u, dt, **kwargs)
     return grid_cost + fuel_cost * 2
 
 
 # generate optimal flight trajectory
 # interpolant is passed to trajectory(), and internally used by obj_grid()
-flight = optimizer.trajectory(objective=objective, interpolant=interpolant)
+flight = optimizer.trajectory(
+    objective=objective, interpolant=interpolant, time_dependent=True
+)
 ```
 
 Once the optimization is complete, we can visualize the trajetory with the builtin `vis.trajectory()` function:
@@ -203,12 +205,14 @@ Next, we modify the combined objective (grid and fuel) so that the weight of the
 
 def objective_2(x, u, dt, **kwargs):
     """The final objective is the compound of grid cost and fuel"""
-    grid_cost = optimizer.obj_grid_cost(x, u, dt, n_dim=3, time_dependent=True, **kwargs)
+    grid_cost = optimizer.obj_grid_cost(x, u, dt, **kwargs)
     fuel_cost = optimizer.obj_fuel(x, u, dt, **kwargs)
     return grid_cost * 2 + fuel_cost
 
 
-flight_2 = optimizer.trajectory(objective=objective_2, interpolant=interpolant)
+flight_2 = optimizer.trajectory(
+    objective=objective_2, interpolant=interpolant, time_dependent=True
+)
 
 flight_level_cost_3d(flight_2, df_cost_3d)
 ```
@@ -311,16 +315,16 @@ interpolant = top.tools.interpolant_from_dataframe(df_cost_4d)
 
 def objective(x, u, dt, **kwargs):
     """The final objective is the compound of grid cost and fuel"""
-    grid_cost = optimizer.obj_grid_cost(
-        x, u, dt, n_dim=4, time_dependent=True, **kwargs
-    )
+    grid_cost = optimizer.obj_grid_cost(x, u, dt, **kwargs)
     fuel_cost = optimizer.obj_fuel(x, u, dt, **kwargs)
     return grid_cost + fuel_cost * 2
 
 
 # generate the flight trajectory
 # interpolant is passed to trajectory(), and internally used by obj_grid()
-flight = optimizer.trajectory(objective=objective, interpolant=interpolant)
+flight = optimizer.trajectory(
+    objective=objective, interpolant=interpolant, time_dependent=True
+)
 ```
 
 Once the optimization is complete, we can visualize the trajetory with the builtin `vis.trajectory()` function:
