@@ -282,16 +282,12 @@ flight_fuel_optimal = optimizer.trajectory(objective="fuel")
 interpolant = top.tools.interpolant_from_dataframe(df_cost)
 
 
-def objective(x, u, dt, **kwargs):
-    scale_contrail = kwargs.get("scale_contrail", 1)
-    scale_co2 = kwargs.get("scale_co2", 1)
-
-
+def objective(x, u, dt, scale_contrail=1, scale_co2=1, **kwargs):
     xp, yp, h, m, ts = x[0], x[1], x[2], x[3], x[4]
     mach, vs, psi = u[0], u[1], u[2]
     vtas = openap.casadi.aero.mach2tas(mach, h)
     contrail_cost = (
-        optimizer.obj_grid_cost(x, u, dt, n_dim=3, time_dependent=False, **kwargs)
+        optimizer.obj_grid_cost(x, u, dt, **kwargs)
         * vtas
         * 1e-3
     ) * scale_contrail
@@ -465,6 +461,8 @@ The following code will run the optimization for all the scenarios and visualize
 
 ```{python}
 
+from functools import partial
+
 import opentop as top
 
 optimizer = top.Cruise("A320", "EHAM", "LGAV", m0=0.85)
@@ -477,13 +475,11 @@ more_results = {}
 for scenario, weights in more_scenarios.items():
     print(f"runing scenario: {scenario}")
     flight = optimizer.trajectory(
-        objective=objective,
+        objective=partial(objective, scale_contrail=weights[0], scale_co2=weights[1]),
         interpolant=interpolant,
         initial_guess=flight_fuel_optimal,
         h_min=flight_fuel_optimal.h.min() - 600,
         h_max=flight_fuel_optimal.h.max() + 600,
-        scale_contrail=weights[0],
-        scale_co2=weights[1],
         auto_rescale_objective=True,
         return_failed=True,
     )

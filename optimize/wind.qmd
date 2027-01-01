@@ -119,7 +119,7 @@ plt.show()
 If you only want to visualize the map:
 
 ```{python}
-top.vis.map(flight, windfield=wind, barb_steps=15)
+top.vis.plot_map(flight, windfield=wind, barb_steps=15)
 plt.show()
 ```
 
